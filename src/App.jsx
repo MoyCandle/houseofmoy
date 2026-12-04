@@ -1490,6 +1490,11 @@ export default function MoyApp() {
     setMeta('meta[property="og:description"]', "content", r.description);
     setMeta('meta[property="og:url"]', "content", SITE_URL + currentPath);
   }, [currentPath]);
+  // Order placed: show /order-complete in the address bar so Google
+  // Merchant Center can count the purchase (its "thank you" page)
+  useEffect(() => {
+    if (done && window.location.pathname !== "/order-complete") window.history.replaceState(null, "", "/order-complete");
+  }, [done]);
   useEffect(() => {
     const onPop = () => { const r = routeFromLocation(); fromHistory.current = true; setCheckout(false); setView(r.view); setCandleSlug(r.slug || null); setTab(r.tab); };
     window.addEventListener("popstate", onPop);
