@@ -27,6 +27,24 @@ const forItems = (items) => ({
   currency: "ZAR",
 });
 
-export const trackAddToCart = (item) => send("AddToCart", forItems([item]));
-export const trackInitiateCheckout = (items) => send("InitiateCheckout", forItems(items));
-export const trackPurchase = (items) => send("Purchase", forItems(items));
+// ── Google tag (Merchant Center key events) ─────────────────────
+// Same events, same product IDs, sent to Google. The tag itself
+// loads in index.html. EFT orders count when placed, like Meta.
+const sendGoogle = (event, items, extra = {}) => {
+  try {
+    if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+    window.gtag("event", event, {
+      currency: "ZAR",
+      value: items.reduce((sum, i) => sum + i.price, 0),
+      items: items.map(i => ({ item_id: pixelIdFor(i), price: i.price, quantity: 1 })),
+      ...extra,
+    });
+  } catch { /* never let tracking break the shop */ }
+};
+
+export const trackAddToCart = (item) => { send("AddToCart", forItems([item])); sendGoogle("add_to_cart", [item]); };
+export const trackInitiateCheckout = (items) => { send("InitiateCheckout", forItems(items)); sendGoogle("begin_checkout", items); };
+export const trackPurchase = (items) => {
+  send("Purchase", forItems(items));
+  sendGoogle("purchase", items, { transaction_id: `moy-${Date.now()}` });
+};
