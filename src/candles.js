@@ -17,7 +17,7 @@ export const candleOrder = ["Woestyn", "Sosie", "Feestelik", "Baka", "Mymer", "R
 
 export const candles = [
   {
-    id: 1, brand: "Mymer", tagline: "Gentle Reverie",
+    id: 1, brand: "Mymer", slug: "mymer", tagline: "Gentle Reverie",
     logo: publicCandleImages.Mymer, img: publicCandleImages.Mymer,
     gallery: [publicCandleImages.Mymer, "/mymer-2.jpg", "/mymer-3.jpg"],
     mood: "The emotion of stillness without emptiness. It's peace with depth. It's softness with strength.",
@@ -26,7 +26,7 @@ export const candles = [
     sizes: { 200:{ price:CANDLE_PRICES[1][200], burn:"25 hrs", space:"Intimate small space" }, 300:{ price:CANDLE_PRICES[1][300], burn:"40 hrs", space:"Suitable for bigger areas" } },
   },
   {
-    id: 2, brand: "Woestyn", tagline: "Wild Stillness",
+    id: 2, brand: "Woestyn", slug: "woestyn", tagline: "Wild Stillness",
     logo: publicCandleImages.Woestyn, img: publicCandleImages.Woestyn,
     gallery: [publicCandleImages.Woestyn, "/woestyn-2.jpg", "/woestyn-3.jpg", "/woestyn-4.jpg", "/woestyn-5.jpg", "/woestyn-6.jpg"],
     mood: "Warm, cozy and intimate. Perfect for those stay-at-home Friday nights when all you want to do is unwind and indulge in some me-time.",
@@ -35,7 +35,7 @@ export const candles = [
     sizes: { 200:{ price:CANDLE_PRICES[2][200], burn:"25 hrs", space:"Intimate small space" }, 300:{ price:CANDLE_PRICES[2][300], burn:"40 hrs", space:"Suitable for bigger areas" } },
   },
   {
-    id: 3, brand: "Feestelik", tagline: "Warm Embrace",
+    id: 3, brand: "Feestelik", slug: "feestelik", tagline: "Warm Embrace",
     logo: publicCandleImages.Feestelik, img: publicCandleImages.Feestelik,
     gallery: [publicCandleImages.Feestelik, "/feestelik-large.jpg", "/feestelik-small.jpg", "/feestelik-1.jpg"],
     mood: "A whimsical accomplice to stolen moments of indulgence.",
@@ -44,7 +44,7 @@ export const candles = [
     sizes: { 200:{ price:CANDLE_PRICES[3][200], burn:"25 hrs", space:"Intimate small space" }, 300:{ price:CANDLE_PRICES[3][300], burn:"40 hrs", space:"Suitable for bigger areas" } },
   },
   {
-    id: 4, brand: "Roosevelt", tagline: "Poised Elegance",
+    id: 4, brand: "Roosevelt", slug: "roosevelt", tagline: "Poised Elegance",
     logo: publicCandleImages.Roosevelt.white,
     img: publicCandleImages.Roosevelt.white,
     images: { white: publicCandleImages.Roosevelt.white },
@@ -55,7 +55,7 @@ export const candles = [
     sizes: { 200:{ price:CANDLE_PRICES[4][200], burn:"25 hrs", space:"Intimate small space" }, 300:{ price:CANDLE_PRICES[4][300], burn:"40 hrs", space:"Suitable for bigger areas" } },
   },
   {
-    id: 5, brand: "Sosie", tagline: "Blush Radiance",
+    id: 5, brand: "Sosie", slug: "sosie", tagline: "Blush Radiance",
     logo: publicCandleImages.Sosie, img: publicCandleImages.Sosie,
     gallery: [publicCandleImages.Sosie, "/sosie-3.jpg", "/sosie-4.jpg"],
     mood: "\u201CRooms of spectacular opulence.\u201D Evokes feelings of joy, happiness and contentment.",
@@ -64,7 +64,7 @@ export const candles = [
     sizes: { 200:{ price:CANDLE_PRICES[5][200], burn:"25 hrs", space:"Intimate small space" }, 300:{ price:CANDLE_PRICES[5][300], burn:"40 hrs", space:"Suitable for bigger areas" } },
   },
   {
-    id: 6, brand: "Baka", tagline: "Rooted Clarity",
+    id: 6, brand: "Baka", slug: "baka", tagline: "Rooted Clarity",
     logo: publicCandleImages.Baka, img: publicCandleImages.Baka,
     gallery: [publicCandleImages.Baka, "/baka-2.jpg", "/baka-3.jpg", "/baka-5.jpg"],
     mood: "Be transported to a secluded Mediterranean terrace at dusk, where citrus trees perfume the air, warm stone walls hold the day's heat, and a soft breeze carries the promise of an unforgettable night.",
@@ -73,3 +73,10 @@ export const candles = [
     sizes: { 200:{ price:CANDLE_PRICES[6][200], burn:"25 hrs", space:"Intimate small space" }, 300:{ price:CANDLE_PRICES[6][300], burn:"40 hrs", space:"Suitable for bigger areas" } },
   },
 ];
+
+// Each candle has its own page at /shop/<slug> (e.g. /shop/woestyn)
+export const candlePath = (c) => `/shop/${c.slug}`;
+export const candleBySlug = (slug) => candles.find(c => c.slug === slug);
+export const candlePageTitle = (c) => `${c.brand} Scented Candle, ${c.tagline} | Moy Candles`;
+export const candlePageDescription = (c) =>
+  `${c.brand} (${c.tagline}): hand-poured soy-blend scented candle. Top notes ${c.notes.top}; base ${c.notes.base}. Large 300g or Small 160g, delivered across South Africa.`;

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import emailjs from "@emailjs/browser";
-import { publicCandleImages, candleOrder, candles } from "./candles.js";
+import { publicCandleImages, candleOrder, candles, candlePath, candleBySlug, candlePageTitle, candlePageDescription } from "./candles.js";
 import { DIFFUSER_PRICE, DIFFUSERS_AVAILABLE, bundleAvailable, REFILL_PRICES, BUNDLES, BUNDLE_DISCOUNT, courierFeeFor, priceForBundle, unitsForCartItem, sizeLabel, isSoldOut } from "./pricing.js";
 import { trackAddToCart, trackInitiateCheckout, trackPurchase } from "./pixel.js";
 
@@ -582,6 +582,14 @@ const css = `
   .home-about-title { font-family: "Playfair Display", "Georgia", serif; font-weight: 500; font-size: 1.6rem; color: #1a1a1a; margin: 0 0 14px; letter-spacing: 0.01em; }
   .home-about-text { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.95rem; line-height: 1.7; color: #3C4241; margin: 0 0 14px; }
   .home-faq-title { margin-top: 28px; }
+  .instore-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: stretch; border: 1px solid rgba(60,66,65,0.15); border-radius: 14px; padding: 18px; background: #FAF8F6; }
+  .instore-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-family: "Helvetica Neue", Arial, sans-serif; color: #3C4241; }
+  .instore-logo { max-width: 170px; max-height: 120px; object-fit: contain; margin-bottom: 6px; }
+  .instore-name { font-family: "Playfair Display", "Georgia", serif; font-size: 1.2rem; color: #1a1a1a; }
+  .instore-line { font-size: 0.88rem; line-height: 1.5; text-align: left; }
+  .instore-btn { margin-top: 8px; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #C35F66; text-decoration: none; }
+  .instore-map { width: 100%; min-height: 240px; border: 0; border-radius: 10px; }
+  @media (max-width: 700px) { .instore-card { grid-template-columns: 1fr; } }
   .home-faq { border-top: 1px solid rgba(60,66,65,0.15); }
   .home-faq-item { border-bottom: 1px solid rgba(60,66,65,0.15); padding: 14px 0; }
   .home-faq-item summary { cursor: pointer; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.95rem; color: #1a1a1a; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
@@ -1052,6 +1060,43 @@ const SHOP_CSS = `
   .shop-app .cart-total-val, .shop-app .oss-price { font-family: 'Playfair Display', serif; font-weight: 400; color: #1a1a1a; text-shadow: none; }
   .shop-app .cart-empty-title { font-family: 'Playfair Display', serif; font-weight: 400; }
   .shop-app .cart-empty-sub { color: #3C4241; font-family: 'Helvetica Neue', Arial, sans-serif; }
+  .shop-type-head { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 400; font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: #1a1a1a; margin: 40px 0 6px; padding-top: 28px; border-top: 1px solid rgba(60,66,65,0.14); text-align: left; scroll-margin-top: 90px; }
+  .shop-type-sub { font-size: 0.84rem; line-height: 1.7; color: #3C4241; margin: 0 0 18px; text-align: left; }
+  .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; }
+  .shop-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-decoration: none; color: #1a1a1a; text-align: left; }
+  .shop-tile-img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; background: #F6F5F3; margin-bottom: 8px; transition: opacity 0.2s; }
+  .shop-tile:hover .shop-tile-img { opacity: 0.88; }
+  .shop-tile-name { font-size: 0.76rem; letter-spacing: 0.25em; text-transform: uppercase; }
+  .shop-tile-tag { font-size: 0.8rem; color: #3C4241; }
+  .shop-tile-price { font-family: 'Playfair Display', serif; font-size: 1rem; margin-top: 2px; }
+  .shop-tile-wide { max-width: 260px; }
+  .shop-back { display: inline-block; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #3C4241; text-decoration: none; margin-bottom: 8px; }
+  .shop-back:hover { color: #1a1a1a; }
+  .shop-more { margin-top: 28px; text-align: left; }
+  .shop-more-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
+  .shop-more-links a { color: #1a1a1a; font-size: 0.84rem; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 700px) { .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Checkout in the shop look */
+  .shop-app .checkout-wrap { max-width: 720px; margin: 0 auto; padding: 56px 24px 100px; box-sizing: border-box; text-align: left; }
+  .shop-app .co-sec-title { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 400; font-size: 0.7rem; letter-spacing: 0.3em; color: #1a1a1a; margin: 32px 0 14px; padding-top: 24px; border-top: 1px solid rgba(60,66,65,0.14); }
+  .shop-app .field-lbl { font-family: 'Helvetica Neue', Arial, sans-serif; color: #3C4241; font-size: 0.64rem; letter-spacing: 0.22em; }
+  .shop-app .field-input { border: 1px solid rgba(60,66,65,0.22); border-radius: 4px; box-shadow: none; font-size: 0.95rem; padding: 12px 14px; box-sizing: border-box; }
+  .shop-app .field-input:focus { border-color: #1a1a1a; box-shadow: 0 0 0 1px #1a1a1a inset; }
+  .shop-app .pay-btn { background: #FFFFFF; border: 1px solid rgba(60,66,65,0.22); border-radius: 4px; box-shadow: none; transform: none; }
+  .shop-app .pay-btn.active { background: #1a1a1a; border-color: #1a1a1a; box-shadow: none; transform: none; }
+  .shop-app .pay-lbl { font-family: 'Helvetica Neue', Arial, sans-serif; color: #3C4241; }
+  .shop-app .pay-main { color: #1a1a1a; }
+  .shop-app .eft-banner, .shop-app .eft-box { background: #F6F5F3; border: none; border-radius: 4px; box-shadow: none; }
+  .shop-app .eft-banner-title { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 400; font-size: 0.84rem; letter-spacing: 0.04em; color: #1a1a1a; }
+  .shop-app .eft-banner-text, .shop-app .eft-key { font-family: 'Helvetica Neue', Arial, sans-serif; color: #3C4241; font-size: 0.84rem; }
+  .shop-app .eft-val { color: #1a1a1a; font-weight: 400; }
+  .shop-app .eft-row { border-bottom-color: rgba(60,66,65,0.12); }
+  .shop-app .pay-error { border-radius: 4px; }
+  .shop-app .btn-place { background: #1a1a1a; border-radius: 999px; height: 52px; font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 400; font-size: 0.74rem; letter-spacing: 0.25em; box-shadow: none; margin-top: 24px; }
+  .shop-app .btn-place:hover { background: #3C4241; transform: none; box-shadow: none; }
+  .shop-app .btn-place:disabled { background: rgba(60,66,65,0.16); color: rgba(60,66,65,0.55); }
+  .co-optin { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 0.84rem; line-height: 1.5; color: #3C4241; cursor: pointer; text-align: left; }
+  .co-optin input { margin-top: 3px; width: 16px; height: 16px; accent-color: #1a1a1a; flex-shrink: 0; }
 `;
 
 // ── Pages, web addresses and Google titles ──────────────────────
@@ -1073,10 +1118,17 @@ const ROUTES = {
                     description: "Your Moy Candles cart." },
 };
 const TAB_PATHS = { shop: "/shop", refills: "/refills", moy: "/our-process", care: "/candle-care", shipping: "/shipping-returns", cart: "/cart" };
+// /shop/<scent> pages are built from the candle data, so a new candle gets its own page automatically
+const routeForPath = (path) => {
+  const m = path.match(/^\/shop\/([a-z0-9-]+)$/);
+  const c = m && candleBySlug(m[1]);
+  if (c) return { view: "candles", tab: "candle", slug: c.slug, title: candlePageTitle(c), description: candlePageDescription(c) };
+  return ROUTES[path] || ROUTES["/"];
+};
 const routeFromLocation = () => {
   if (typeof window === "undefined") return ROUTES["/"];
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  return ROUTES[path] || ROUTES["/"];
+  return routeForPath(path);
 };
 const setMeta = (selector, attr, value) => {
   const el = document.querySelector(selector);
@@ -1112,16 +1164,22 @@ const REFILL_STEPS = [
   "Drop the refill in, trim the wick, and light.",
 ];
 
+const STOCKIST_QUERY = encodeURIComponent("TiggyBell, Greenroots Office Park, John Vorster Drive, Roodepoort, 1724");
+const STOCKIST_MAP_EMBED = `https://www.google.com/maps?q=${STOCKIST_QUERY}&output=embed`;
+const STOCKIST_DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${STOCKIST_QUERY}`;
+
 const HOME_FAQ = [
   { q: "Do you do corporate gifts?", a: "Yes. We make custom gift sets for teams and clients, with your company's name on the card. Bulk pricing is available for bigger orders. WhatsApp us on 066 022 2527 to order." },
   { q: "How do refills work?", a: "Each refill is a wax insert with its own wick. Clean out your old Moy jar, drop the refill in, and it's ready to light." },
   { q: "Where are you based?", a: "We're in Randburg, Johannesburg, and deliver by courier across South Africa in 3 to 5 working days. The courier fee is R75, free from 3 items." },
+  { q: "Can I smell the candles in person?", a: "Yes. Moy candles are stocked at TiggyBell, Greenroots Office Park, John Vorster Drive, Roodepoort. They're open Tuesday to Saturday, 10:00 to 17:00." },
   { q: "How can I pay?", a: "Online by card or EFT." },
   { q: "Which sizes do you offer?", a: "Our candles come in Large 300g and Small 160g." },
 ];
 
 export default function MoyApp() {
   const [tab,       setTab]       = useState(() => routeFromLocation().tab);
+  const [candleSlug, setCandleSlug] = useState(() => routeFromLocation().slug || null);
   const [step,      setStep]      = useState(0);
   const [selBean,   setSelBean]   = useState(null);
   const [selQty,    setSelQty]    = useState(null);
@@ -1144,7 +1202,7 @@ export default function MoyApp() {
   const [toast,     setToast]     = useState(null);
   const [sending,   setSending]   = useState(false);
   const [emailErr,  setEmailErr]  = useState(false);
-  const [form,      setForm]      = useState({ firstName:"", lastName:"", email:"", phone:"", street:"", suburb:"", city:"", province:"", postal:"", cardName:"", cardNum:"", cardExpiry:"", cardCvv:"" });
+  const [form,      setForm]      = useState({ firstName:"", lastName:"", email:"", phone:"", street:"", suburb:"", city:"", province:"", postal:"", newsletter:false, cardName:"", cardNum:"", cardExpiry:"", cardCvv:"" });
 
   const setF = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -1292,9 +1350,12 @@ export default function MoyApp() {
       owner_email: EMAIL_CONFIG.ownerEmail,
     };
 
+    // Only Moy's copy shows whether the customer ticked the newsletter box
+    const ownerParams = { ...templateParams, newsletter: f.newsletter ? "Yes" : "No",
+      order_items: templateParams.order_items + `<br><br>Newsletter: ${f.newsletter ? "YES, happy to get emails" : "No"}` };
     await Promise.all([
       emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.customerTemplateId, templateParams, EMAIL_CONFIG.publicKey),
-      emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.ownerTemplateId, templateParams, EMAIL_CONFIG.publicKey),
+      emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.ownerTemplateId, ownerParams, EMAIL_CONFIG.publicKey),
     ]);
   };
 
@@ -1384,7 +1445,7 @@ export default function MoyApp() {
     setPayErr("");
     setDone(false); setCheckout(false); setCart([]);
     setStep(0); setSelBean(null); setSelQty(null); setSelFmt("whole"); setSelBrew(null); setDripBoxes(null);
-    setForm({ firstName:"", lastName:"", email:"", phone:"", street:"", suburb:"", city:"", province:"", postal:"", cardName:"", cardNum:"", cardExpiry:"", cardCvv:"" });
+    setForm({ firstName:"", lastName:"", email:"", phone:"", street:"", suburb:"", city:"", province:"", postal:"", newsletter:false, cardName:"", cardNum:"", cardExpiry:"", cardCvv:"" });
   };
 
   const q = searchQ.trim().toLowerCase();
@@ -1394,7 +1455,7 @@ export default function MoyApp() {
   const pageHits = terms.length ? SEARCH_PAGES.filter(pg => matches((pg.label + " " + pg.words).toLowerCase())) : [];
 
   const closeSearch = () => { setSearchOpen(false); setSearchQ(""); };
-  const openCandle = (c) => { closeSearch(); setView("candles"); setTab("shop"); setScrollTo(`candle-${c.id}`); };
+  const openCandle = (c) => { closeSearch(); setView("candles"); setCandleSlug(c.slug); setTab("candle"); window.scrollTo(0, 0); };
   const openPage = (pg) => { closeSearch(); setView("candles"); setTab(pg.tab); window.scrollTo(0, 0); };
 
   useEffect(() => {
@@ -1415,13 +1476,13 @@ export default function MoyApp() {
   }, [searchOpen]);
 
   // Keep the web address in step with the page, so each page has its own link Google can list
-  const currentPath = view === "landing" ? "/" : (TAB_PATHS[tab] || null);
+  const currentPath = view === "landing" ? "/" : (tab === "candle" && candleSlug ? `/shop/${candleSlug}` : (TAB_PATHS[tab] || null));
   const fromHistory = useRef(false);
   useEffect(() => {
     if (!currentPath) return;
     if (fromHistory.current) { fromHistory.current = false; }
     else if (window.location.pathname !== currentPath) { window.history.pushState(null, "", currentPath); window.scrollTo(0, 0); }
-    const r = ROUTES[currentPath];
+    const r = routeForPath(currentPath);
     document.title = r.title;
     setMeta('meta[name="description"]', "content", r.description);
     setMeta('link[rel="canonical"]', "href", SITE_URL + (currentPath === "/" ? "/" : currentPath));
@@ -1430,13 +1491,13 @@ export default function MoyApp() {
     setMeta('meta[property="og:url"]', "content", SITE_URL + currentPath);
   }, [currentPath]);
   useEffect(() => {
-    const onPop = () => { const r = routeFromLocation(); fromHistory.current = true; setCheckout(false); setView(r.view); setTab(r.tab); };
+    const onPop = () => { const r = routeFromLocation(); fromHistory.current = true; setCheckout(false); setView(r.view); setCandleSlug(r.slug || null); setTab(r.tab); };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const go = (path) => (e) => {
     if (e) e.preventDefault();
-    const r = ROUTES[path]; setCheckout(false); setView(r.view); setTab(r.tab);
+    const r = routeForPath(path); setCheckout(false); setView(r.view); setCandleSlug(r.slug || null); setTab(r.tab);
   };
 
   // Product details for Google (shown as rich results with prices)
@@ -1451,7 +1512,7 @@ export default function MoyApp() {
         image: SITE_URL + encodeURI(c.img),
         description: c.mood,
         brand: { "@type": "Brand", name: "Moy Candles" },
-        url: `${SITE_URL}/shop#candle-${c.id}`,
+        url: SITE_URL + candlePath(c),
         offers: {
           "@type": "AggregateOffer", priceCurrency: "ZAR",
           lowPrice: Math.min(...Object.values(c.sizes).map(sz => sz.price)),
@@ -1497,6 +1558,90 @@ export default function MoyApp() {
       </div>
     </div>
   );
+
+  const sortedCandles = [...candles].sort((a, b) => candleOrder.indexOf(a.brand) - candleOrder.indexOf(b.brand));
+  // One product per candle page, with a price for each size (what Google Shopping reads)
+  const candleSchema = (c) => JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${c.brand} ${c.tagline} Scented Candle`,
+    image: (c.gallery || [c.img]).map(p => SITE_URL + encodeURI(p)),
+    description: [c.mood, c.story].filter(Boolean).join(" "),
+    sku: `moy-${c.id}`,
+    brand: { "@type": "Brand", name: "Moy Candles" },
+    url: SITE_URL + candlePath(c),
+    offers: Object.entries(c.sizes).map(([sz, z]) => ({
+      "@type": "Offer", name: sizeLabel(sz), sku: `moy-${c.id}-${sz}g`, price: z.price, priceCurrency: "ZAR",
+      availability: isSoldOut(c.id) ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      url: SITE_URL + candlePath(c), itemCondition: "https://schema.org/NewCondition",
+    })),
+  });
+
+  const renderCandleCard = (c) => {
+    const sel = getCandleSel(c.id);
+    const sizeInfo = sel.bundle ? { price: priceForBundle(c.id, sel.bundle) } : sel.isDiffuser ? { price: DIFFUSER_PRICE, burn: "Diffuser", space: "200ml" } : c.sizes[sel.size];
+    const photo = (sel.bundle && c.giftImages?.[sel.bundle]) || (c.essentialOil ? (c.images?.[sel.jarColor] || c.img) : c.img);
+    return (
+      <div key={c.id} id={`candle-${c.id}`} className="card candle-card">
+        {c.gallery?.length > 1 && photo === c.img
+          ? <CandleGallery photos={c.gallery} alt={c.brand} />
+          : <img src={photo} alt={c.brand} className="candle-photo" />}
+        <div className="candle-row1" style={{ marginTop: 14 }}>
+          <img src={c.logo} alt="" className="candle-logo-sm" />
+          <div style={{ flex:1, minWidth:0 }}>
+            <div className="candle-name">{c.brand} — {c.tagline}</div>
+            <div className="candle-desc">{c.mood}</div>
+          </div>
+        </div>
+
+        <div className="candle-notes">
+          <div className="candle-notes-row"><span className="candle-notes-lbl">Top</span>{c.notes.top}</div>
+          <div className="candle-notes-row"><span className="candle-notes-lbl">Middle</span>{c.notes.middle}</div>
+          <div className="candle-notes-row"><span className="candle-notes-lbl">Base</span>{c.notes.base}</div>
+        </div>
+        {c.story && <div className="candle-story">{c.story}</div>}
+
+        {c.essentialOil && <div className="candle-eo-badge">Essential Oil Candle</div>}
+
+        <div className="size-picker">
+          {[200, 300].map(sz => (
+            <button key={sz} className={"size-option" + (sel.size === sz && !sel.isDiffuser && !sel.bundle ? " sel" : "")} onClick={() => setCandleSize(c.id, sz)}>
+              <div className="size-option-g">{sizeLabel(sz)}</div>
+              <div className="size-option-price">R{c.sizes[sz].price}</div>
+              <div className="size-option-meta">{c.sizes[sz].burn} · {c.sizes[sz].space}</div>
+            </button>
+          ))}
+          {DIFFUSERS_AVAILABLE && <button className={"size-option diffuser-option" + (sel.isDiffuser && !sel.bundle ? " sel" : "")} onClick={() => setCandleDiffuser(c.id)}>
+            <div className="size-option-g">200ml</div>
+            <div className="size-option-price">R{DIFFUSER_PRICE}</div>
+            <div className="size-option-meta">Diffuser</div>
+          </button>}
+        </div>
+
+        <div className="bundle-head">Gift sets <span>save R{BUNDLE_DISCOUNT}</span></div>
+        <div className="bundle-picker">
+          {Object.entries(BUNDLES).filter(([bid]) => bundleAvailable(bid)).map(([bid, b]) => {
+            const full = priceForBundle(c.id, bid) + BUNDLE_DISCOUNT;
+            return (
+              <button key={bid} type="button" className={"bundle-option" + (sel.bundle === bid ? " sel" : "")} onClick={() => setCandleBundle(c.id, bid)}>
+                <span className="bundle-name">{b.name}{b.giftBox && <em> · gift boxed</em>}</span>
+                <span className="bundle-desc">{b.desc}</span>
+                <span className="bundle-price"><s>R{full}</s> R{priceForBundle(c.id, bid)}</span>
+              </button>
+            );
+          })}
+        </div>
+
+
+        <div className="candle-footer">
+          <div className="candle-total">R{sizeInfo.price}</div>
+          {isSoldOut(c.id)
+            ? <button className="candle-add-btn" disabled style={{ opacity: 0.45, cursor: "not-allowed" }}>Sold Out</button>
+            : <button className="candle-add-btn" onClick={() => addCandleToCart(c)}>Add to Cart</button>}
+        </div>
+      </div>
+    );
+  };
 
   const Nav = () => {
     return (
@@ -1585,6 +1730,29 @@ export default function MoyApp() {
           <p className="home-about-text">
             Love your jar? Keep it. Our refills drop straight into your Moy jar, so you can change scents without buying a new candle. <a href="/refills" onClick={go("/refills")} style={{ color: "#C35F66", textDecoration: "none" }}>Shop refills →</a>
           </p>
+
+          <div className="instore" aria-labelledby="instore-title">
+            <h2 id="instore-title" className="home-about-title home-faq-title">Smell them in store</h2>
+            <p className="home-about-text">
+              Want to smell before you buy? Moy candles are stocked at TiggyBell, an arts and crafts shop in Roodepoort.
+            </p>
+            <div className="instore-card">
+              <div className="instore-info">
+                <img className="instore-logo" src="/tiggybell-logo.png" alt="TiggyBell" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <div className="instore-name">TiggyBell</div>
+                <div className="instore-line">Greenroots Office Park, John Vorster Drive, Roodepoort, 1724</div>
+                <div className="instore-line">Tuesday to Saturday, 10:00 to 17:00</div>
+                <a className="instore-btn" href={STOCKIST_DIRECTIONS} target="_blank" rel="noreferrer">Get directions →</a>
+              </div>
+              <iframe
+                className="instore-map"
+                title="Map to TiggyBell, Roodepoort"
+                src={STOCKIST_MAP_EMBED}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
 
           <h2 className="home-about-title home-faq-title">Questions</h2>
           <div className="home-faq">
@@ -1756,18 +1924,14 @@ export default function MoyApp() {
 
   if (checkout) return (
     <>
-      <style>{css}</style>
+      <style>{css + SHOP_CSS}</style>
       {searchUI}
-      <div className="app">
+      <div className="app shop-app">
         <Nav />
-        <div className="hdr">
-          <div>
-            <img src="/moy-wordmark-asset (2).svg" alt="Moy Candles" className="wordmark" />
-            <div className="wordmark-sub">Checkout</div>
-          </div>
-          <button className="btn-back" style={{ height:40, borderRadius:10, padding:"0 14px" }} onClick={() => setCheckout(false)}>Back</button>
-        </div>
         <div className="checkout-wrap">
+          <button type="button" className="shop-back" style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }} onClick={() => setCheckout(false)}>← Back to cart</button>
+          <div className="proc-eyebrow">Checkout</div>
+          <h2 className="proc-title" style={{ marginBottom: 8 }}>Almost<br /><em>yours</em></h2>
           <div className="co-sec-title">Your Order ({cartCount} item{cartCount !== 1 ? "s" : ""})</div>
           {cart.map(item => {
             return (
@@ -1814,6 +1978,10 @@ export default function MoyApp() {
               <input className="field-input" type="tel" placeholder="082 000 0000" value={form.phone} onChange={e => setF("phone", e.target.value)} />
             </div>
           </div>
+          <label className="co-optin">
+            <input type="checkbox" checked={Boolean(form.newsletter)} onChange={e => setF("newsletter", e.target.checked)} />
+            <span>Send me the occasional email about new scents and offers. You can unsubscribe at any time.</span>
+          </label>
 
           <div className="co-sec-title">Delivery Address</div>
           <div className="field-group">
@@ -1876,7 +2044,7 @@ export default function MoyApp() {
     </>
   );
 
-  const shopLook = ["shop", "refills", "cart"].includes(tab);
+  const shopLook = ["shop", "candle", "refills", "cart"].includes(tab);
   return (
     <>
       <style>{css + (shopLook ? SHOP_CSS : "")}</style>
@@ -2091,78 +2259,61 @@ export default function MoyApp() {
               <div className="proc-eyebrow">Shop</div>
               <h2 className="proc-title">Light something<br /><em>Moy</em></h2>
               <p className="proc-intro" style={{ marginBottom: 24 }}>Luxury soy blend, hand-poured in small batches.</p>
-              {[...candles].sort((a, b) => candleOrder.indexOf(a.brand) - candleOrder.indexOf(b.brand)).map(c => {
-                const sel = getCandleSel(c.id);
-                const sizeInfo = sel.bundle ? { price: priceForBundle(c.id, sel.bundle) } : sel.isDiffuser ? { price: DIFFUSER_PRICE, burn: "Diffuser", space: "200ml" } : c.sizes[sel.size];
-                const photo = (sel.bundle && c.giftImages?.[sel.bundle]) || (c.essentialOil ? (c.images?.[sel.jarColor] || c.img) : c.img);
-                return (
-                  <div key={c.id} id={`candle-${c.id}`} className="card candle-card">
-                    {c.gallery?.length > 1 && photo === c.img
-                      ? <CandleGallery photos={c.gallery} alt={c.brand} />
-                      : <img src={photo} alt={c.brand} className="candle-photo" />}
-                    <div className="candle-row1" style={{ marginTop: 14 }}>
-                      <img src={c.logo} alt="" className="candle-logo-sm" />
-                      <div style={{ flex:1, minWidth:0 }}>
-                        <div className="candle-name">{c.brand} — {c.tagline}</div>
-                        <div className="candle-desc">{c.mood}</div>
-                      </div>
-                    </div>
 
-                    <div className="candle-notes">
-                      <div className="candle-notes-row"><span className="candle-notes-lbl">Top</span>{c.notes.top}</div>
-                      <div className="candle-notes-row"><span className="candle-notes-lbl">Middle</span>{c.notes.middle}</div>
-                      <div className="candle-notes-row"><span className="candle-notes-lbl">Base</span>{c.notes.base}</div>
-                    </div>
-                    {c.story && <div className="candle-story">{c.story}</div>}
-
-                    {c.essentialOil && <div className="candle-eo-badge">Essential Oil Candle</div>}
-
-                    <div className="size-picker">
-                      {[200, 300].map(sz => (
-                        <button key={sz} className={"size-option" + (sel.size === sz && !sel.isDiffuser && !sel.bundle ? " sel" : "")} onClick={() => setCandleSize(c.id, sz)}>
-                          <div className="size-option-g">{sizeLabel(sz)}</div>
-                          <div className="size-option-price">R{c.sizes[sz].price}</div>
-                          <div className="size-option-meta">{c.sizes[sz].burn} · {c.sizes[sz].space}</div>
-                        </button>
-                      ))}
-                      {DIFFUSERS_AVAILABLE && <button className={"size-option diffuser-option" + (sel.isDiffuser && !sel.bundle ? " sel" : "")} onClick={() => setCandleDiffuser(c.id)}>
-                        <div className="size-option-g">200ml</div>
-                        <div className="size-option-price">R{DIFFUSER_PRICE}</div>
-                        <div className="size-option-meta">Diffuser</div>
-                      </button>}
-                    </div>
-
-                    <div className="bundle-head">Gift sets <span>save R{BUNDLE_DISCOUNT}</span></div>
-                    <div className="bundle-picker">
-                      {Object.entries(BUNDLES).filter(([bid]) => bundleAvailable(bid)).map(([bid, b]) => {
-                        const full = priceForBundle(c.id, bid) + BUNDLE_DISCOUNT;
-                        return (
-                          <button key={bid} type="button" className={"bundle-option" + (sel.bundle === bid ? " sel" : "")} onClick={() => setCandleBundle(c.id, bid)}>
-                            <span className="bundle-name">{b.name}{b.giftBox && <em> · gift boxed</em>}</span>
-                            <span className="bundle-desc">{b.desc}</span>
-                            <span className="bundle-price"><s>R{full}</s> R{priceForBundle(c.id, bid)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-
-                    <div className="candle-footer">
-                      <div className="candle-total">R{sizeInfo.price}</div>
-                      {isSoldOut(c.id)
-                        ? <button className="candle-add-btn" disabled style={{ opacity: 0.45, cursor: "not-allowed" }}>Sold Out</button>
-                        : <button className="candle-add-btn" onClick={() => addCandleToCart(c)}>Add to Cart</button>}
-                    </div>
-                  </div>
-                );
-              })}
-
-              <div className="refill-teaser">
-                Already have a Moy jar? <a href="/refills" onClick={go("/refills")}>Shop refills →</a>
+              <h3 className="shop-type-head" id="candles">Candles</h3>
+              <p className="shop-type-sub">Large 300g and Small 160g, in every scent.</p>
+              <div className="shop-grid">
+                {sortedCandles.map(c => (
+                  <a key={c.id} href={candlePath(c)} onClick={go(candlePath(c))} className="shop-tile">
+                    <img src={c.img} alt={`${c.brand} scented candle`} className="shop-tile-img" loading="lazy" />
+                    <span className="shop-tile-name">{c.brand}</span>
+                    <span className="shop-tile-tag">{c.tagline}</span>
+                    <span className="shop-tile-price">{isSoldOut(c.id) ? "Sold out" : `From R${Math.min(...Object.values(c.sizes).map(z => z.price))}`}</span>
+                  </a>
+                ))}
               </div>
+
+              <h3 className="shop-type-head" id="gift-sets">Gift sets</h3>
+              <p className="shop-type-sub">
+                {Object.entries(BUNDLES).filter(([bid]) => bundleAvailable(bid)).map(([, b]) => `${b.name}: ${b.desc}`).join(" · ")}. Save R{BUNDLE_DISCOUNT}. Pick a scent above, then choose the gift set on its page.
+              </p>
+
+              <h3 className="shop-type-head" id="refills">Refills</h3>
+              <a href="/refills" onClick={go("/refills")} className="shop-tile shop-tile-wide">
+                <img src={REFILL_PHOTOS[0]} alt="Moy candle refill" className="shop-tile-img" loading="lazy" />
+                <span className="shop-tile-name">Candle refills</span>
+                <span className="shop-tile-tag">Keep your Moy jar, change the scent</span>
+                <span className="shop-tile-price">From R{Math.min(...Object.values(REFILL_PRICES))}</span>
+              </a>
             </div>
           </>
         )}
+
+        {tab === "candle" && (() => {
+          const c = candleBySlug(candleSlug);
+          if (!c) return null;
+          return (
+            <>
+              <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: candleSchema(c) }} />
+              <div className="sec">
+                <a href="/shop" onClick={go("/shop")} className="shop-back">← All candles</a>
+                <h1 className="sr-only">{c.brand} scented candle, {c.tagline}</h1>
+                {renderCandleCard(c)}
+                <div className="refill-teaser">
+                  Also available as a refill for your Moy jar. <a href="/refills" onClick={(e) => { setRefillSel(r => ({ ...r, candleId: c.id })); go("/refills")(e); }}>Shop {c.brand} refills →</a>
+                </div>
+                <div className="shop-more">
+                  <div className="bundle-head">More scents</div>
+                  <div className="shop-more-links">
+                    {sortedCandles.filter(o => o.id !== c.id).map(o => (
+                      <a key={o.id} href={candlePath(o)} onClick={go(candlePath(o))}>{o.brand}</a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          );
+        })()}
 
         {tab === "refills" && (
           <>
