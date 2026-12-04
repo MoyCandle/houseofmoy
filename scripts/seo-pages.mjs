@@ -30,14 +30,41 @@ const pages = {
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const base = readFileSync("dist/index.html", "utf8");
 
-for (const [path, { title, description }] of Object.entries(pages)) {
-  const html = base
+// ── One page per candle: /shop/woestyn etc. ──────────────────────
+// Each gets its own title, description, photo and Product data with a
+// price per size, so Google (and Google Shopping) can list it.
+const { candles, candleOrder, candlePath, candlePageTitle, candlePageDescription } = await import("../src/candles.js");
+const pricing = await import("../src/pricing.js");
+const sortedCandles = [...candles].sort((a, b) => candleOrder.indexOf(a.brand) - candleOrder.indexOf(b.brand));
+for (const c of sortedCandles) {
+  const product = {
+    "@context": "https://schema.org", "@type": "Product",
+    name: `${c.brand} ${c.tagline} Scented Candle`,
+    image: (c.gallery || [c.img]).map(p => SITE + encodeURI(p)),
+    description: [c.mood, c.story].filter(Boolean).join(" "),
+    sku: `moy-${c.id}`, brand: { "@type": "Brand", name: "Moy Candles" }, url: SITE + candlePath(c),
+    offers: Object.entries(c.sizes).map(([sz, z]) => ({
+      "@type": "Offer", name: pricing.sizeLabel(sz), sku: `moy-${c.id}-${sz}g`, price: z.price, priceCurrency: "ZAR",
+      availability: pricing.isSoldOut(c.id) ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition", url: SITE + candlePath(c),
+    })),
+  };
+  pages[candlePath(c)] = {
+    title: candlePageTitle(c), description: candlePageDescription(c), image: SITE + encodeURI(c.img),
+    head: `<script type="application/ld+json">${JSON.stringify(product).replace(/</g, "\\u003c")}</script>`,
+  };
+}
+
+for (const [path, { title, description, image, head }] of Object.entries(pages)) {
+  let html = base
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(description)}$2`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${SITE}${path}$2`)
     .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
     .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(description)}$2`)
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${SITE}${path}$2`);
+  if (image) html = html.replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`);
+  if (head) html = html.replace("</head>", `${head}\n</head>`);
   mkdirSync(`dist${path}`, { recursive: true });
   writeFileSync(`dist${path}/index.html`, html);
 }
@@ -57,7 +84,6 @@ console.log("SEO pages + sitemap written:", urls.join(", "));
 // shop page uses. Meta Commerce Manager fetches it daily from
 // https://houseofmoy.co.za/catalog.csv, so the Facebook Shop updates
 // itself every time the site is deployed.
-const { candles, candleOrder } = await import("../src/candles.js");
 const { DIFFUSER_PRICE, DIFFUSERS_AVAILABLE, BUNDLES, priceForBundle, sizeLabel, isSoldOut } = await import("../src/pricing.js");
 
 const csv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -68,7 +94,7 @@ const scentLine = (c) => `Top: ${c.notes.top}. Middle: ${c.notes.middle}. Base: 
 const rows = [];
 for (const c of [...candles].sort((a, b) => candleOrder.indexOf(a.brand) - candleOrder.indexOf(b.brand))) {
   const base = {
-    link: `${SITE}/shop#candle-${c.id}`, brand: "Moy Candles", condition: "new",
+    link: SITE + candlePath(c), brand: "Moy Candles", condition: "new",
     availability: isSoldOut(c.id) ? "out of stock" : "in stock", item_group_id: `moy-${c.id}`, scent: c.brand,
   };
   const about = [c.mood, c.story, scentLine(c), "Hand-poured in South Africa."].filter(Boolean).join(" ");
