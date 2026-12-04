@@ -582,6 +582,14 @@ const css = `
   .home-about-title { font-family: "Playfair Display", "Georgia", serif; font-weight: 500; font-size: 1.6rem; color: #1a1a1a; margin: 0 0 14px; letter-spacing: 0.01em; }
   .home-about-text { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.95rem; line-height: 1.7; color: #3C4241; margin: 0 0 14px; }
   .home-faq-title { margin-top: 28px; }
+  .instore-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px; align-items: stretch; border: 1px solid rgba(60,66,65,0.15); border-radius: 14px; padding: 18px; background: #FAF8F6; }
+  .instore-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-family: "Helvetica Neue", Arial, sans-serif; color: #3C4241; }
+  .instore-logo { max-width: 170px; max-height: 120px; object-fit: contain; margin-bottom: 6px; }
+  .instore-name { font-family: "Playfair Display", "Georgia", serif; font-size: 1.2rem; color: #1a1a1a; }
+  .instore-line { font-size: 0.88rem; line-height: 1.5; text-align: left; }
+  .instore-btn { margin-top: 8px; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #C35F66; text-decoration: none; }
+  .instore-map { width: 100%; min-height: 240px; border: 0; border-radius: 10px; }
+  @media (max-width: 700px) { .instore-card { grid-template-columns: 1fr; } }
   .home-faq { border-top: 1px solid rgba(60,66,65,0.15); }
   .home-faq-item { border-bottom: 1px solid rgba(60,66,65,0.15); padding: 14px 0; }
   .home-faq-item summary { cursor: pointer; font-family: "Helvetica Neue", Arial, sans-serif; font-size: 0.95rem; color: #1a1a1a; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
@@ -1112,10 +1120,15 @@ const REFILL_STEPS = [
   "Drop the refill in, trim the wick, and light.",
 ];
 
+const STOCKIST_QUERY = encodeURIComponent("TiggyBell, Greenroots Office Park, John Vorster Drive, Roodepoort, 1724");
+const STOCKIST_MAP_EMBED = `https://www.google.com/maps?q=${STOCKIST_QUERY}&output=embed`;
+const STOCKIST_DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${STOCKIST_QUERY}`;
+
 const HOME_FAQ = [
   { q: "Do you do corporate gifts?", a: "Yes. We make custom gift sets for teams and clients, with your company's name on the card. Bulk pricing is available for bigger orders. WhatsApp us on 066 022 2527 to order." },
   { q: "How do refills work?", a: "Each refill is a wax insert with its own wick. Clean out your old Moy jar, drop the refill in, and it's ready to light." },
   { q: "Where are you based?", a: "We're in Randburg, Johannesburg, and deliver by courier across South Africa in 3 to 5 working days. The courier fee is R75, free from 3 items." },
+  { q: "Can I smell the candles in person?", a: "Yes. Moy candles are stocked at TiggyBell, Greenroots Office Park, John Vorster Drive, Roodepoort. They're open Tuesday to Saturday, 10:00 to 17:00." },
   { q: "How can I pay?", a: "Online by card or EFT." },
   { q: "Which sizes do you offer?", a: "Our candles come in Large 300g and Small 160g." },
 ];
@@ -1585,6 +1598,29 @@ export default function MoyApp() {
           <p className="home-about-text">
             Love your jar? Keep it. Our refills drop straight into your Moy jar, so you can change scents without buying a new candle. <a href="/refills" onClick={go("/refills")} style={{ color: "#C35F66", textDecoration: "none" }}>Shop refills →</a>
           </p>
+
+          <div className="instore" aria-labelledby="instore-title">
+            <h2 id="instore-title" className="home-about-title home-faq-title">Smell them in store</h2>
+            <p className="home-about-text">
+              Want to smell before you buy? Moy candles are stocked at TiggyBell, an arts and crafts shop in Roodepoort.
+            </p>
+            <div className="instore-card">
+              <div className="instore-info">
+                <img className="instore-logo" src="/tiggybell-logo.png" alt="TiggyBell" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+                <div className="instore-name">TiggyBell</div>
+                <div className="instore-line">Greenroots Office Park, John Vorster Drive, Roodepoort, 1724</div>
+                <div className="instore-line">Tuesday to Saturday, 10:00 to 17:00</div>
+                <a className="instore-btn" href={STOCKIST_DIRECTIONS} target="_blank" rel="noreferrer">Get directions →</a>
+              </div>
+              <iframe
+                className="instore-map"
+                title="Map to TiggyBell, Roodepoort"
+                src={STOCKIST_MAP_EMBED}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
 
           <h2 className="home-about-title home-faq-title">Questions</h2>
           <div className="home-faq">
